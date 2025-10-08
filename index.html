@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+    }
+    h1 {
+      color: #000000;
+      
+      font-weight: 600;
+    }
+    .card {
+      border: none;
+      border-radius: 15px;
+      background: rgba(167, 224, 21, 0.438);
+    }
+    .btn-primary {
+      background: linear-gradient(45deg, #007bff, #00c6ff);
+      border: none;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(45deg, #00c6ff, #007bff);
+    }
+    .table thead {
+      background-color: #007bff;
+      color: white;
+    }
+    .btn-success {
+      background-color: #28a745;
+      border: none;
+    }
+    .btn-warning {
+      background-color: #ffcc00;
+      border: none;
+      color: #000;
+    }
+    .btn-danger {
+      background-color: #ff0202ad;
+      border: none;
+    }
+    .btn-sm {
+      border-radius: 20px;
+    }
+    .footer {
+      text-align: center;
+      color: white;
+      margin-top: 40px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container mt-5">
+    <h1 class="text-center mb-4">To-Do List App</h1>
+
+  
+    <div class="card p-4 shadow-lg">
+      <div class="row g-2">
+        <div class="col-md-9">
+          <input type="text" id="task" class="form-control form-control-lg" placeholder="Enter your task">
+        </div>
+        <div class="col-md-3 d-grid">
+          <button class="btn btn-primary btn-lg" onclick="addTask()">Add Task</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-5 p-4 shadow-lg">
+      <h5 class="fw-bold mb-3 text-primary">Your Tasks</h5>
+      <table class="table table-bordered text-center align-middle">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="taskTable"></tbody>
+      </table>
+    </div>
+
+    
+  </div>
+
+  <script>
+    function getTasks() {
+      return JSON.parse(localStorage.getItem("tasks")) || [];
+    }
+
+    function saveTasks(tasks) {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function displayTasks() {
+      const tasks = getTasks();
+      const table = document.getElementById("taskTable");
+      table.innerHTML = "";
+
+      tasks.forEach((t, index) => {
+        const rowColor = t.completed ? "table-success" : "";
+        table.innerHTML += `
+          <tr class="${rowColor}">
+            <td>${t.name}</td>
+            <td>${t.completed ? "Done" : "Pending"}</td>
+            <td>
+              <button onclick="toggleTask(${index})" class="btn btn-success btn-sm me-1">Toggle</button>
+              <button onclick="editTask(${index})" class="btn btn-warning btn-sm me-1">Edit</button>
+              <button onclick="deleteTask(${index})" class="btn btn-danger btn-sm">Delete</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function addTask() {
+      const name = document.getElementById("task").value.trim();
+      if (name) {
+        const tasks = getTasks();
+        tasks.push({ name, completed: false });
+        saveTasks(tasks);
+        displayTasks();
+        clearInput();
+      } else {
+        alert("Please enter a task");
+      }
+    }
+
+    function deleteTask(index) {
+      const tasks = getTasks();
+      tasks.splice(index, 1);
+      saveTasks(tasks);
+      displayTasks();
+    }
+
+    function editTask(index) {
+      const tasks = getTasks();
+      const newName = prompt("Edit your task:", tasks[index].name);
+      if (newName !== null && newName.trim() !== "") {
+        tasks[index].name = newName.trim();
+        saveTasks(tasks);
+        displayTasks();
+      }
+    }
+
+    function toggleTask(index) {
+      const tasks = getTasks();
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks(tasks);
+      displayTasks();
+    }
+
+    function clearInput() {
+      document.getElementById("task").value = "";
+    }
+
+    window.onload = displayTasks;
+  </script>
+</body>
+</html>
